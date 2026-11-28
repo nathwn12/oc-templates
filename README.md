@@ -5,7 +5,7 @@
 <p align="center"><strong>A working OpenCode v2 plugin and a dependency-free MCP server in one small repo you copy and rename.</strong></p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/platform-windows%20linux-blue" alt="platform">
+  <img src="https://img.shields.io/badge/platform-Windows%20Linux-blue" alt="platform">
   <img src="https://img.shields.io/badge/license-MIT-green" alt="MIT">
 </p>
 
@@ -86,7 +86,7 @@ npm run build   # tsc -p tsconfig.json, src/ to dist/
 npm run check   # build, then node --test tests/*.test.mjs
 ```
 
-```
+```text
 oc-template/
 ├── src/       plugin.ts, mcp.ts, identity.ts
 ├── tests/     protocol, plugin and identity suites
