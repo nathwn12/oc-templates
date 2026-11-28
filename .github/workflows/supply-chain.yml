@@ -34,7 +34,7 @@ jobs:
       - name: Audit dependencies
         run: |
           npm audit --json > audit.json || true
-          node -e '
+          node - <<'NODE'
             const report = require("./audit.json");
             const allowed = new Set(["picomatch", "fdir", "tinyglobby", "node-gyp", "@npmcli/run-script"]);
             const blockers = Object.entries(report.vulnerabilities || {})
@@ -44,4 +44,4 @@ jobs:
               process.exit(1);
             }
             console.error("audit: only the unfixable picomatch chain is present");
-          '
+          NODE
