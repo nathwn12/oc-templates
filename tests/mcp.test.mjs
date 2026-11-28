@@ -352,7 +352,56 @@ describe("capabilities", () => {
   });
 });
 
+describe("resources/list", () => {
+  it("lists every advertised skill resource with uri, name, mimeType and size", () => {
+    const skills = respond({ jsonrpc: "2.0", id: 200, method: "skills/list", params: {} }).result.skills;
+    const reply = respond({ jsonrpc: "2.0", id: 201, method: "resources/list", params: {} });
+    assert.ok(Array.isArray(reply.result.resources));
+    const expected = skills.flatMap((skill) => skill.resources.map((resource) => resource.uri));
+    assert.deepEqual(
+      reply.result.resources.map((resource) => resource.uri),
+      expected,
+    );
+    for (const resource of reply.result.resources) {
+      assert.equal(typeof resource.uri, "string");
+      assert.equal(typeof resource.name, "string");
+      assert.ok(resource.name.length >= 1);
+      assert.equal(typeof resource.mimeType, "string");
+      assert.equal(typeof resource.size, "number");
+    }
+  });
+
+  it("returns a complete result on the modern path", () => {
+    const reply = respond(modern(202, "resources/list"));
+    assert.equal(reply.result.resultType, "complete");
+    assert.ok(Array.isArray(reply.result.resources));
+  });
+});
+
 describe("skills", () => {
+  it("advertises uri and name on every entry with a complete result", () => {
+    const reply = respond({ jsonrpc: "2.0", id: 109, method: "skills/list", params: {} });
+    assert.equal(reply.result.resultType, "complete");
+    for (const skill of reply.result.skills) {
+      assert.equal(typeof skill.uri, "string");
+      assert.equal(typeof skill.name, "string");
+      assert.equal(skill.name, skill.frontmatter.name);
+    }
+  });
+
+  it("returns a complete result with name from skills/get", () => {
+    const listed = respond({ jsonrpc: "2.0", id: 110, method: "skills/list", params: {} });
+    const first = listed.result.skills[0];
+    const reply = respond({
+      jsonrpc: "2.0",
+      id: 111,
+      method: "skills/get",
+      params: { uri: first.uri },
+    });
+    assert.equal(reply.result.resultType, "complete");
+    assert.equal(reply.result.skill.name, first.name);
+  });
+
   function uriToPath(uri) {
     const withoutScheme = uri.replace(/^skill:\/\//, "");
     const parts = withoutScheme.split("/");

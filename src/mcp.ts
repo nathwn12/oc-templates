@@ -430,16 +430,22 @@ export function getSkill(uri: string): Skill | undefined {
   return SKILLS.find((skill) => skill.uri === uri)
 }
 
+export function mimeTypeForResource(uri: string): string {
+  const bytes = RESOURCE_BYTES.get(uri)
+  if (!bytes) return "application/octet-stream"
+  const text = bytes.toString("utf8")
+  if (bytes.includes(0) || !Buffer.from(text, "utf8").equals(bytes)) return "application/octet-stream"
+  return uri.toLowerCase().endsWith(".md") ? "text/markdown" : "text/plain"
+}
+
 export function readSkillResource(uri: string): { contents: Array<{ uri: string; mimeType: string; text?: string; blob?: string }> } | null {
   const bytes = RESOURCE_BYTES.get(uri)
   if (!bytes) return null
-  const text = bytes.toString("utf8")
-  const isText = !bytes.includes(0) && Buffer.from(text, "utf8").equals(bytes)
-  if (isText) {
-    const mimeType = uri.toLowerCase().endsWith(".md") ? "text/markdown" : "text/plain"
-    return { contents: [{ uri, mimeType, text }] }
+  const mimeType = mimeTypeForResource(uri)
+  if (mimeType === "application/octet-stream") {
+    return { contents: [{ uri, mimeType, blob: bytes.toString("base64") }] }
   }
-  return { contents: [{ uri, mimeType: "application/octet-stream", blob: bytes.toString("base64") }] }
+  return { contents: [{ uri, mimeType, text: bytes.toString("utf8") }] }
 }
 
 // --- Dispatch -------------------------------------------------------------
@@ -457,6 +463,17 @@ function dispatch(message: RpcMessage, params: Record<string, unknown>, modern: 
     }
     case "ping":
       return { kind: "result", result: {} }
+    case "resources/list": {
+      const resources = listSkills()
+        .flatMap((skill) => skill.resources)
+        .map((resource) => ({
+          uri: resource.uri,
+          name: path.posix.basename(resource.uri),
+          mimeType: mimeTypeForResource(resource.uri),
+          size: resource.size,
+        }))
+      return { kind: "result", result: { resources } }
+    }
     case "tools/list":
       return { kind: "result", result: { tools: TOOLS } }
     case "tools/call": {
@@ -480,12 +497,18 @@ function dispatch(message: RpcMessage, params: Record<string, unknown>, modern: 
     case "skills/list": {
       const skills = listSkills().map((skill) => ({
         uri: skill.uri,
+        name: skill.frontmatter.name,
         frontmatter: skill.frontmatter,
         resources: skill.resources.map((resource) => ({ ...resource })),
       }))
       return {
         kind: "result",
-        result: { skills, ttlMs: 0, cacheScope: "private" },
+        result: {
+          resultType: "complete",
+          skills,
+          ttlMs: 0,
+          cacheScope: "private",
+        },
       }
     }
     case "skills/get": {
@@ -502,9 +525,11 @@ function dispatch(message: RpcMessage, params: Record<string, unknown>, modern: 
         result: {
           skill: {
             uri: skill.uri,
+            name: skill.frontmatter.name,
             frontmatter: skill.frontmatter,
             resources: skill.resources.map((resource) => ({ ...resource })),
           },
+          resultType: "complete",
           ttlMs: 0,
           cacheScope: "private",
         },

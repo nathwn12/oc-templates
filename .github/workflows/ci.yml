@@ -79,6 +79,9 @@ jobs:
       - name: Test
         if: steps.scope.outputs.code == 'true'
         run: npm test --if-present
+      - name: MCP conformance (protocol 2026-07-28)
+        if: steps.scope.outputs.code == 'true'
+        run: node scripts/mcp-conformance.mjs --node dist/mcp.js
       - name: Scope
         if: always()
         run: |
