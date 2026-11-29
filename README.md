@@ -96,6 +96,8 @@ oc-template/
 └── package.json
 ```
 
+Version tags use the single-package form `v<version>` and point at the commit that set the version. The older `oc-template` tag is a historical alias at the same commit as the newest release; it is not a version cell.
+
 ## Status
 
 **Experimental** - pre-release; interfaces may change.
