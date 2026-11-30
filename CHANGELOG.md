@@ -5,16 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.2.1] - 2026-11-30
 
 ### Added
 
-- Server-side MCP Skills (SEP-2640): `skills/list`, `skills/get`, `resources/read` for `skill://` URIs, capability declaration, and a seed skill under `skills/example/`.
+- README teaches the official OpenCode wiring for both surfaces: `opencode plugin add oc-template` for plugins and `opencode mcp add oc-template -- npx -y oc-template` for MCP, with the raw config JSON kept as the alternative. The local-copy flow is stated as the primary path because this repo is a scaffold and the package has not shipped on npm.
+- Discoverability metadata: npm keywords completed and GitHub topics filled in for both surfaces.
+- `CONTRIBUTING.md` carries the repo-process material moved out of the README: lockfile/CI note, development commands, repo tree and version-tag convention.
 
 ### Changed
 
+- The README icon uses the absolute raw.githubusercontent URL so it renders on npm as well as on GitHub.
+- The global config location is stated once, with the OS-specific paths and a note that `{env:USERPROFILE}` / `{env:HOME}` are OpenCode config syntax rather than shell expansion.
+- Server-side MCP Skills (SEP-2640): `skills/list`, `skills/get`, `resources/read` for `skill://` URIs, capability declaration, and a seed skill under `skills/example/`.
 - The suite lives in `tests/` instead of `test/`, matching the repository layout; `npm test`, the identity doc comment and the README point there.
-- `README.md` follows the house README model: the seven fixed sections in order, "What you get" folded into `## Use it`, `## Development` with the build and test commands and the repo tree, the Status label verbatim, and Links ordered Issues, docs, licence.
+- `README.md` follows the house README model: the fixed sections in order, with "What you get" folded into `## Use it`; repo-process material now lives in `CONTRIBUTING.md`.
 
 ## [0.2.0] - 2026-11-14
 

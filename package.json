@@ -1,12 +1,18 @@
 {
   "name": "oc-template",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Scaffold for an OpenCode v2 plugin plus a dependency-free stdio MCP server.",
   "keywords": [
     "opencode",
     "opencode-plugin",
+    "opencode-mcp",
     "mcp",
-    "template"
+    "mcp-server",
+    "model-context-protocol",
+    "template",
+    "scaffold",
+    "typescript",
+    "starter"
   ],
   "license": "MIT",
   "author": "nathwn12",
