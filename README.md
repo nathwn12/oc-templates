@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/icon.svg" width="120" height="120" alt="oc-template icon" />
+  <img src="https://raw.githubusercontent.com/nathwn12/oc-templates/main/assets/icon.svg" width="120" height="120" alt="oc-template icon" />
 </p>
 <h1 align="center">oc-template</h1>
 <p align="center"><strong>A working OpenCode v2 plugin and a dependency-free MCP server in one small repo you copy and rename.</strong></p>
@@ -15,7 +15,23 @@ This is a scaffold, not a library. The plugin registers a slash command and an `
 
 ## Install
 
-Clone it under the name your project will carry, then build and test:
+The files you copy are the product, so the primary path is the local copy and rename below: this repo exists to give you a working starting point you can make your own. The CLI commands are OpenCode's official wiring for each surface; they work directly with a published package and are the shortest route when you do not need to rename anything.
+
+### Plugin surface
+
+Official CLI:
+
+```sh
+opencode plugin add oc-template
+```
+
+`opencode plugin add` accepts an npm name (with a version, tag or range) or a Git package specifier and writes the plugin into the global config. A Git specifier works without the registry:
+
+```sh
+opencode plugin add github:nathwn12/oc-templates
+```
+
+That installs the template unrenamed. To make it yours, copy it first, then wire the copied directory:
 
 ```sh
 git clone https://github.com/nathwn12/oc-templates my-plugin
@@ -24,19 +40,48 @@ npm ci
 npm run check
 ```
 
-The install command is the lockfile branch of `.github/workflows/ci.yml`: this repo ships `package-lock.json`, so the gate uses `npm ci`. `npm run check` builds with `tsc` and runs the suite, so a fresh clone needs no other step. A git-URL dependency installs the source without `dist/`; to use the package itself, build the clone or install the packed tarball (`npm pack`).
+```jsonc
+{
+  "$schema": "https://opencode.ai/config.json",
+  "plugins": ["./my-plugin"]
+}
+```
 
-The MCP server runs from the built entry, and the plugin is loaded by package name:
+Relative plugin paths resolve from the config file that names them.
+
+### MCP surface
+
+Official CLI:
+
+```sh
+opencode mcp add oc-template -- npx -y oc-template
+```
+
+Everything after `--` is the executable and its arguments. Add `--global` to write to the global config instead of the project config; repeat `--env KEY=value` to pass environment variables. `npx` needs the package on npm, so for a local copy point the same command at the built entry:
+
+```sh
+opencode mcp add oc-template -- node dist/mcp.js
+```
+
+### Config file and raw JSON
+
+The global config is `%USERPROFILE%\.config\opencode\opencode.jsonc` on Windows and `~/.config/opencode/opencode.jsonc` on macOS and Linux. Config values accept `{env:USERPROFILE}` / `{env:HOME}` substitution: this is OpenCode config syntax, not shell expansion, so a shell variable is not expanded inside a JSON string.
+
+The same wiring written by hand:
 
 ```jsonc
 {
   "$schema": "https://opencode.ai/config.json",
-  "mcp": { "servers": { "oc-template": { "type": "local", "command": ["node", "dist/mcp.js"] } } },
+  "mcp": {
+    "servers": {
+      "oc-template": { "type": "local", "command": ["npx", "-y", "oc-template"] }
+    }
+  },
   "plugins": ["oc-template"]
 }
 ```
 
-`type` is required and `command` is an array of arguments, never a string. `dist/mcp.js` is also published as a `bin`, so an installed copy can use `"command": ["oc-template-mcp"]`.
+`type` is required and `command` is an array of arguments, never a string. For the local-copy flow use `["node", "dist/mcp.js"]` for the command and `"./my-plugin"` for the plugin entry. `dist/mcp.js` is also published as a `bin`, so an installed copy can use `["oc-template-mcp"]`.
 
 ## Use it
 
@@ -79,25 +124,6 @@ A version the server does not implement is never echoed: the handshake reply car
 - OpenCode 2.x for `plugins` and `mcp.servers`.
 - `@opencode/plugin` is the only runtime dependency; the MCP server has none.
 
-## Development
-
-```sh
-npm run build   # tsc -p tsconfig.json, src/ to dist/
-npm run check   # build, then node --test tests/*.test.mjs
-```
-
-```text
-oc-template/
-├── src/       plugin.ts, mcp.ts, identity.ts
-├── tests/     protocol, plugin and identity suites
-├── skills/    seed skills served over MCP
-├── assets/    icon.svg
-├── .github/   ci.yml
-└── package.json
-```
-
-Version tags use the single-package form `v<version>` and point at the commit that set the version. The older `oc-template` tag is a historical alias at the same commit as the newest release; it is not a version cell.
-
 ## Status
 
 **Experimental** - pre-release; interfaces may change.
@@ -105,6 +131,7 @@ Version tags use the single-package form `v<version>` and point at the commit th
 ## Links
 
 - [Issues](https://github.com/nathwn12/oc-templates/issues)
+- [Contributing](CONTRIBUTING.md)
 - [Changelog](CHANGELOG.md)
 - [MIT](LICENSE)
 
