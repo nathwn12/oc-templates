@@ -21,6 +21,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The suite lives in `tests/` instead of `test/`, matching the repository layout; `npm test`, the identity doc comment and the README point there.
 - `README.md` follows the house README model: the fixed sections in order, with "What you get" folded into `## Use it`; repo-process material now lives in `CONTRIBUTING.md`.
 
+### Fixed
+
+- The `oc-template-mcp` `bin` value no longer carries a `./` prefix, so npm does not strip the command from the published package.
+
 ## [0.2.0] - 2026-11-14
 
 ### Changed

@@ -31,7 +31,7 @@
   "main": "./dist/plugin.js",
   "types": "./dist/plugin.d.ts",
   "bin": {
-    "oc-template-mcp": "./dist/mcp.js"
+    "oc-template-mcp": "dist/mcp.js"
   },
   "exports": {
     ".": {
